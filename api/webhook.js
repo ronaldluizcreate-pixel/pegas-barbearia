@@ -1,5 +1,6 @@
 const FIREBASE_DB_URL = "https://pegas-barbearia-d664a-default-rtdb.firebaseio.com";
 const FIREBASE_SECRET = process.env.FIREBASE_SECRET || "sBzRy7fNpAIcspshti7LHqVDPK1ECtC8qmjHPkV7";
+const ASAAS_API_KEY = process.env.ASAAS_API_KEY;
 
 module.exports = async (req, res) => {
   if (req.method !== "POST") {
@@ -12,7 +13,17 @@ module.exports = async (req, res) => {
     const payment = body.payment;
 
     if (event === "PAYMENT_CONFIRMED" || event === "PAYMENT_RECEIVED") {
-      const emailCliente = payment?.customerEmail || body?.customer?.email;
+      let emailCliente = payment?.customerEmail || body?.customer?.email;
+
+      if (!emailCliente && payment?.customer && ASAAS_API_KEY) {
+        const customerRes = await fetch(`https://api.asaas.com/v3/customers/${payment.customer}`, {
+          headers: { access_token: ASAAS_API_KEY }
+        });
+        if (customerRes.ok) {
+          const customerData = await customerRes.json();
+          emailCliente = customerData.email;
+        }
+      }
 
       if (emailCliente) {
         const getRes = await fetch(`${FIREBASE_DB_URL}/assinaturasGestores.json?auth=${FIREBASE_SECRET}`);
