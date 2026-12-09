@@ -1,8 +1,8 @@
 const FIREBASE_DB_URL = "https://pegas-barbearia-d664a-default-rtdb.firebaseio.com";
-const FIREBASE_SECRET = process.env.FIREBASE_SECRET || "sBzRy7fNpAIcspshti7LHqVDPK1ECtC8qmjHPkV7";
+const FIREBASE_SECRET = process.env.FIREBASE_SECRET;
 const ASAAS_API_KEY = process.env.ASAAS_API_KEY;
 
-module.exports = async (req, res) => {
+export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Método não permitido" });
   }
@@ -72,4 +72,4 @@ module.exports = async (req, res) => {
     console.error("Erro no webhook:", error.message);
     return res.status(500).json({ error: error.message });
   }
-};
+}
