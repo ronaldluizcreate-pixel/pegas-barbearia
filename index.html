@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+html_content = """<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
@@ -406,7 +406,7 @@
           <span class="px-2 py-0.5 bg-white/5 border border-white/10 text-gray-400 text-[9px] font-bold uppercase rounded-full">Em breve</span>
         </div>
         
-      <!-- CARTÃO DE ASSINATURA ATIVA DO CLIENTE -->
+        <!-- CARTÃO DE ASSINATURA ATIVA DO CLIENTE -->
         <div id="perfil-card-assinatura" class="hidden bg-amber-500/10 border border-amber-500/35 rounded-2xl p-3.5 items-center justify-between">
           <div class="flex items-center space-x-3">
             <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 flex items-center justify-center">
@@ -521,15 +521,15 @@
   </div>
 
   <!-- TELA DE DETALHES E HORÁRIOS -->
-  <div id="screen-profissional" class="fixed inset-0 bg-black z-50 hidden flex-col justify-between overflow-y-auto">
-    <div class="max-w-md md:max-w-2xl mx-auto w-full p-4 sm:p-6 pb-24">
+  <div id="screen-profissional" class="fixed inset-0 bg-black z-50 hidden overflow-y-auto overscroll-contain">
+    <div class="max-w-md md:max-w-2xl mx-auto w-full min-h-full p-4 sm:p-6 pb-32">
       
-      <div class="flex items-center justify-between pb-4">
-        <button onclick="fecharTelaProfissional()" class="text-gray-400 hover:text-white">
-          <i class="fa-solid fa-arrow-left text-lg"></i>
+      <div class="flex items-center justify-between pb-4 sticky top-0 bg-black/95 backdrop-blur-sm z-10 pt-1">
+        <button onclick="fecharTelaProfissional()" class="w-9 h-9 rounded-xl bg-pegas-card border border-pegas-border text-gray-300 hover:text-white flex items-center justify-center">
+          <i class="fa-solid fa-arrow-left text-base"></i>
         </button>
         <span class="text-xs font-bold uppercase tracking-widest text-gray-400">Horários Disponíveis</span>
-        <div class="w-6"></div>
+        <div class="w-9"></div>
       </div>
 
       <div id="perfil-barbeiro-detalhes" class="bg-pegas-card border border-pegas-border p-5 rounded-2xl text-center space-y-3 mt-2"></div>
@@ -550,7 +550,7 @@
           <i class="fa-solid fa-calendar-xmark mr-1.5 text-red-400"></i>
           O profissional estará de folga nesta data. Todos os horários estão indisponíveis.
         </div>
-        <div id="container-horarios" class="grid grid-cols-3 sm:grid-cols-4 gap-2"></div>
+        <div id="container-horarios" class="grid grid-cols-3 sm:grid-cols-4 gap-2.5"></div>
       </div>
 
     </div>
@@ -604,27 +604,27 @@
     const database = firebase.database();
 
     // Persistência permanente no aparelho (desloga apenas ao clicar em "Sair")
-auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+    auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
 
-const STORAGE_KEY_EMAIL_CLIENTE = "barbearia_araujo_ultimo_email_cliente";
+    const STORAGE_KEY_EMAIL_CLIENTE = "barbearia_araujo_ultimo_email_cliente";
 
-function preencherUltimoEmailCliente() {
-  try {
-    const salvo = localStorage.getItem(STORAGE_KEY_EMAIL_CLIENTE);
-    const campo = document.getElementById('login-email');
-    if (salvo && campo && !campo.value) {
-      campo.value = salvo;
+    function preencherUltimoEmailCliente() {
+      try {
+        const salvo = localStorage.getItem(STORAGE_KEY_EMAIL_CLIENTE);
+        const campo = document.getElementById('login-email');
+        if (salvo && campo && !campo.value) {
+          campo.value = salvo;
+        }
+      } catch (e) {}
     }
-  } catch (e) {}
-}
 
-function salvarUltimoEmailCliente(email) {
-  try {
-    if (email) localStorage.setItem(STORAGE_KEY_EMAIL_CLIENTE, email.trim());
-  } catch (e) {}
-}
+    function salvarUltimoEmailCliente(email) {
+      try {
+        if (email) localStorage.setItem(STORAGE_KEY_EMAIL_CLIENTE, email.trim());
+      } catch (e) {}
+    }
 
-preencherUltimoEmailCliente();
+    preencherUltimoEmailCliente();
     const FOTO_PADRAO_CLIENTE = "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&q=80&w=200";
 
     let clienteAtual = null;
@@ -739,13 +739,14 @@ preencherUltimoEmailCliente();
     }
 
     function formatarMinutosParaHora(totalMinutos) {
-      const h = Math.floor(totalMinutos / 60);
-      const m = totalMinutos % 60;
+      const minutosNormalizados = ((totalMinutos % 1440) + 1440) % 1440;
+      const h = Math.floor(minutosNormalizados / 60);
+      const m = minutosNormalizados % 60;
       return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
     }
 
     function extrairNumeroInteiro(valor, padrao) {
-      const num = parseInt(String(valor || '').replace(/[^\d]/g, ''), 10);
+      const num = parseInt(String(valor || '').replace(/[^\\d]/g, ''), 10);
       return (!isNaN(num) && num > 0) ? num : padrao;
     }
 
@@ -842,6 +843,7 @@ preencherUltimoEmailCliente();
       card.classList.add('flex');
       if (badgeHeader) badgeHeader.classList.remove('hidden');
     }
+
     // ==========================================
     // CARROSSEL TOP 5 SERVIÇOS MAIS ESCOLHIDOS
     // ==========================================
@@ -1219,46 +1221,47 @@ preencherUltimoEmailCliente();
       }
     }
 
-function realizarLogin(e) {
-  e.preventDefault();
-  const email = document.getElementById('login-email').value.trim();
-  const senha = document.getElementById('login-senha').value;
-  salvarUltimoEmailCliente(email);
-  auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).then(() => {
-    return auth.signInWithEmailAndPassword(email, senha);
-  }).catch(err => alert("Erro ao entrar: " + err.message));
-}
+    function realizarLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim();
+      const senha = document.getElementById('login-senha').value;
+      salvarUltimoEmailCliente(email);
+      auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).then(() => {
+        return auth.signInWithEmailAndPassword(email, senha);
+      }).catch(err => alert("Erro ao entrar: " + err.message));
+    }
 
-function realizarCadastro(e) {
-  e.preventDefault();
-  const nome = document.getElementById('reg-nome').value.trim();
-  const telefone = document.getElementById('reg-telefone').value.trim();
-  const nascimento = document.getElementById('reg-nascimento').value;
-  const email = document.getElementById('reg-email').value.trim();
-  const senha = document.getElementById('reg-senha').value;
-  salvarUltimoEmailCliente(email);
+    function realizarCadastro(e) {
+      e.preventDefault();
+      const nome = document.getElementById('reg-nome').value.trim();
+      const telefone = document.getElementById('reg-telefone').value.trim();
+      const nascimento = document.getElementById('reg-nascimento').value;
+      const email = document.getElementById('reg-email').value.trim();
+      const senha = document.getElementById('reg-senha').value;
+      salvarUltimoEmailCliente(email);
 
-  auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).then(() => {
-    return auth.createUserWithEmailAndPassword(email, senha);
-  }).then((cred) => {
-    database.ref(`clientes/${cred.user.uid}`).set({
-      nome,
-      telefone,
-      nascimento,
-      email,
-      pontos: 0,
-      criadoEm: new Date().toISOString()
-    });
-  }).catch(err => alert("Erro ao cadastrar: " + err.message));
-}
+      auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).then(() => {
+        return auth.createUserWithEmailAndPassword(email, senha);
+      }).then((cred) => {
+        database.ref(`clientes/${cred.user.uid}`).set({
+          nome,
+          telefone,
+          nascimento,
+          email,
+          pontos: 0,
+          criadoEm: new Date().toISOString()
+        });
+      }).catch(err => alert("Erro ao cadastrar: " + err.message));
+    }
 
-function realizarLogout() {
-  const emailAtual = clienteAtual?.email || document.getElementById('login-email').value;
-  salvarUltimoEmailCliente(emailAtual);
-  auth.signOut().then(() => {
-    preencherUltimoEmailCliente();
-  });
-}
+    function realizarLogout() {
+      const emailAtual = clienteAtual?.email || document.getElementById('login-email').value;
+      salvarUltimoEmailCliente(emailAtual);
+      auth.signOut().then(() => {
+        preencherUltimoEmailCliente();
+      });
+    }
+
     function escutarServicosFirebase() {
       database.ref('servicos').on('value', (snapshot) => {
         const dados = snapshot.val();
@@ -1359,9 +1362,10 @@ function realizarLogout() {
         <h3 class="text-base font-bold text-white">${barbeiroSelecionado.nome}</h3>
         <p class="text-xs text-gray-400 italic font-medium">"${barbeiroSelecionado.desc || 'Profissional Barbearia Araujo'}"</p>
       `;
+      const tela = document.getElementById('screen-profissional');
+      tela.scrollTop = 0;
       carregarHorariosDisponiveis();
-      document.getElementById('screen-profissional').classList.remove('hidden');
-      document.getElementById('screen-profissional').classList.add('flex');
+      tela.classList.remove('hidden');
     }
 
     function fecharTelaProfissional() { document.getElementById('screen-profissional').classList.add('hidden'); }
@@ -1412,7 +1416,7 @@ function realizarLogout() {
             }
           });
 
-         database.ref(`expedienteEspecial/${barbeiroSelecionado.id}/${dataSelecionada}`).once('value', (snapExp) => {
+          database.ref(`expedienteEspecial/${barbeiroSelecionado.id}/${dataSelecionada}`).once('value', (snapExp) => {
             const expEspecial = snapExp.exists() ? snapExp.val() : null;
 
             database.ref(`horasExtras/${barbeiroSelecionado.id}/${dataSelecionada}`).once('value', (snapExtras) => {
@@ -1459,9 +1463,9 @@ function realizarLogout() {
                 }
 
                 if (indisponivel) {
-                  container.innerHTML += `<button disabled class="bg-pegas-card border border-pegas-border text-gray-600 opacity-40 text-xs py-2 rounded-xl font-bold cursor-not-allowed">${strHora}</button>`;
+                  container.innerHTML += `<button disabled class="bg-pegas-card border border-pegas-border text-gray-600 opacity-40 text-xs py-2.5 rounded-xl font-bold cursor-not-allowed">${strHora}</button>`;
                 } else {
-                  container.innerHTML += `<button onclick="confirmarHorario('${strHora}')" class="bg-pegas-card border border-pegas-border hover:border-white text-white text-xs py-2 rounded-xl font-bold transition">${strHora}</button>`;
+                  container.innerHTML += `<button onclick="confirmarHorario('${strHora}')" class="bg-pegas-card border border-pegas-border hover:border-white text-white text-xs py-2.5 rounded-xl font-bold transition">${strHora}</button>`;
                 }
               }
             });
@@ -1538,7 +1542,7 @@ function realizarLogout() {
       });
     }
 
-   function renderizarMeusAgendamentos() {
+    function renderizarMeusAgendamentos() {
       const container = document.getElementById('container-meus-agendamentos');
       container.innerHTML = '';
 
